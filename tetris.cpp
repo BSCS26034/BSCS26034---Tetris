@@ -6,6 +6,9 @@ using namespace std;
 
 Picture img; 
 int board[20][10];   
+int piece_row = 0;        
+int piece_col = 4;        
+double last_fall = 0;     
 void fill_background(Picture& img, int r, int g, int b)
 {
     int y = 0;
@@ -62,6 +65,32 @@ void draw_board(Picture& img)
         row++;
     }
 }
+void draw_piece(Picture& img)
+{
+    draw_cell(img, piece_row, piece_col, 240, 220, 40);
+    draw_cell(img, piece_row, piece_col + 1, 240, 220, 40);
+    draw_cell(img, piece_row + 1, piece_col, 240, 220, 40);
+    draw_cell(img, piece_row + 1, piece_col + 1, 240, 220, 40);
+}
+bool piece_fits(int row, int col)
+{
+    if (row < 0 || row > 18 || col < 0 || col > 8)
+    {
+        return false;
+    }
+    if (board[row][col] == 1 || board[row][col + 1] == 1 || board[row + 1][col] == 1 || board[row + 1][col + 1] == 1)
+    {
+        return false;
+    }
+    return true;
+}
+void lock_piece()
+{
+    board[piece_row][piece_col] = 1;
+    board[piece_row][piece_col + 1] = 1;
+    board[piece_row + 1][piece_col] = 1;
+    board[piece_row + 1][piece_col + 1] = 1;
+}
 int main() {
     img.W = 300;
     img.H = 600;
@@ -74,6 +103,36 @@ int main() {
         }
         fill_background(img, 0, 0, 0);
         draw_board(img);
+        if (is_key_pressed(263))
+        {
+            if (piece_fits(piece_row, piece_col - 1))
+            {
+                piece_col--;
+            }
+        }
+        if (is_key_pressed(262))
+        {
+            if (piece_fits(piece_row, piece_col + 1))
+            {
+                piece_col++;
+            }
+        }
+        double now = get_time();
+        if (now - last_fall >= 0.5)
+        {
+            if (piece_fits(piece_row + 1, piece_col))
+            {
+                piece_row++;
+            }
+            else
+            {
+                lock_piece();
+                piece_row = 0;
+                piece_col = 4;
+            }
+            last_fall = now;
+        }
+        draw_piece(img);
     }
 
     return 0;
