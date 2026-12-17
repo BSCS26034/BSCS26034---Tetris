@@ -4,7 +4,8 @@
 #include <iostream>
 using namespace std;
 
-Picture img; // Draw everything into this Picture and display() will show it in a window.
+Picture img; 
+int board[20][10];   
 void fill_background(Picture& img, int r, int g, int b)
 {
     int y = 0;
@@ -21,17 +22,58 @@ void fill_background(Picture& img, int r, int g, int b)
         y++;
     }
 }
+void draw_cell(Picture& img, int row, int col, int r, int g, int b)
+{
+    int top = row * 30;
+    int left = col * 30;
+    int y = top;
+    while (y < top + 29)
+    {
+        int x = left;
+        while (x < left + 29)
+        {
+            img.pic[y][x][0] = r;
+            img.pic[y][x][1] = g;
+            img.pic[y][x][2] = b;
+            x++;
+        }
+        y++;
+    }
+}
+
+void draw_board(Picture& img)
+{
+    int row = 0;
+    while (row < 20)
+    {
+        int col = 0;
+        while (col < 10)
+        {
+            if (board[row][col] == 0)
+            {
+                draw_cell(img, row, col, 255, 255, 255);
+            }
+            else
+            {
+                draw_cell(img, row, col, 220, 40, 40);
+            }
+            col++;
+        }
+        row++;
+    }
+}
 int main() {
     img.W = 300;
     img.H = 600;
 
     cout << "Q: quit\n";
-
+    board[19][0] = 1;
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
-        fill_background(img, 40, 40, 40);
+        fill_background(img, 0, 0, 0);
+        draw_board(img);
     }
 
     return 0;
