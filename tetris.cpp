@@ -113,22 +113,47 @@ void draw_piece(Picture& img)
 }
 bool piece_fits(int row, int col)
 {
-    if (row < 0 || row > 18 || col < 0 || col > 8)
+    int r = 0;
+    while (r < 4)
     {
-        return false;
-    }
-    if (board[row][col] == 1 || board[row][col + 1] == 1 || board[row + 1][col] == 1 || board[row + 1][col + 1] == 1)
-    {
-        return false;
+        int c = 0;
+        while (c < 4)
+        {
+            if (piece[r][c] == 1)
+            {
+                int br = row + r;
+                int bc = col + c;
+                if (br < 0 || br > 19 || bc < 0 || bc > 9)
+                {
+                    return false;
+                }
+                if (board[br][bc] == 1)
+                {
+                    return false;
+                }
+            }
+            c++;
+        }
+        r++;
     }
     return true;
 }
 void lock_piece()
 {
-    board[piece_row][piece_col] = 1;
-    board[piece_row][piece_col + 1] = 1;
-    board[piece_row + 1][piece_col] = 1;
-    board[piece_row + 1][piece_col + 1] = 1;
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (piece[r][c] == 1)
+            {
+                board[piece_row + r][piece_col + c] = 1;
+            }
+            c++;
+        }
+        r++;
+    }
 }
 int clear_lines()
 {
@@ -217,17 +242,14 @@ int main() {
             else
             {
                 lock_piece();
-                lock_piece();
                 int lines = clear_lines();
                 if (lines > 0)
                 {
                     score = score + lines * 100;
                     cout << "Score: " << score << "\n";
                 }
-                piece_row = 0;
-                piece_col = 4;
-                piece_row = 0;
-                piece_col = 4;
+                piece_type = (piece_type + 1) % 7;
+                load_piece(piece_type);
             }
             last_fall = now;
         }
