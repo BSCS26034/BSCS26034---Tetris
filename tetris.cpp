@@ -9,7 +9,19 @@ int board[20][10];
 int score = 0;    
 int piece_row = 0;        
 int piece_col = 4;        
-double last_fall = 0;     
+double last_fall = 0; 
+int shapes[7][4][4] =
+{
+    { {0,0,0,0}, {1,1,1,1}, {0,0,0,0}, {0,0,0,0} },   
+    { {0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0} },   
+    { {0,1,0,0}, {1,1,1,0}, {0,0,0,0}, {0,0,0,0} },   
+    { {0,1,1,0}, {1,1,0,0}, {0,0,0,0}, {0,0,0,0} },   
+    { {1,1,0,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0} },   
+    { {1,0,0,0}, {1,1,1,0}, {0,0,0,0}, {0,0,0,0} },   
+    { {0,0,1,0}, {1,1,1,0}, {0,0,0,0}, {0,0,0,0} }    
+};
+int piece[4][4];      
+int piece_type = 0;  
 void fill_background(Picture& img, int r, int g, int b)
 {
     int y = 0;
@@ -66,12 +78,38 @@ void draw_board(Picture& img)
         row++;
     }
 }
+void load_piece(int type)
+{
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            piece[r][c] = shapes[type][r][c];
+            c++;
+        }
+        r++;
+    }
+    piece_row = 0;
+    piece_col = 3;
+}
 void draw_piece(Picture& img)
 {
-    draw_cell(img, piece_row, piece_col, 240, 220, 40);
-    draw_cell(img, piece_row, piece_col + 1, 240, 220, 40);
-    draw_cell(img, piece_row + 1, piece_col, 240, 220, 40);
-    draw_cell(img, piece_row + 1, piece_col + 1, 240, 220, 40);
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (piece[r][c] == 1)
+            {
+                draw_cell(img, piece_row + r, piece_col + c, 240, 220, 40);
+            }
+            c++;
+        }
+        r++;
+    }
 }
 bool piece_fits(int row, int col)
 {
@@ -143,9 +181,10 @@ int main() {
 
     cout << "Q: quit\n";
     board[19][0] = 1;
+    load_piece(0);
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
+            close_display();   
         }
         fill_background(img, 0, 0, 0);
         draw_board(img);
@@ -162,6 +201,11 @@ int main() {
             {
                 piece_col++;
             }
+        }
+        if (is_key_pressed('N'))
+        {
+            piece_type = (piece_type + 1) % 7;
+            load_piece(piece_type);
         }
         double now = get_time();
         if (now - last_fall >= 0.5)
