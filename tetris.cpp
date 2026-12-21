@@ -5,7 +5,8 @@
 using namespace std;
 
 Picture img; 
-int board[20][10];   
+int board[20][10];  
+int score = 0;    
 int piece_row = 0;        
 int piece_col = 4;        
 double last_fall = 0;     
@@ -91,6 +92,51 @@ void lock_piece()
     board[piece_row + 1][piece_col] = 1;
     board[piece_row + 1][piece_col + 1] = 1;
 }
+int clear_lines()
+{
+    int cleared = 0;    
+    int row = 19;
+    while (row >= 0)
+    {
+        bool full = true;
+        int col = 0;
+        while (col < 10)
+        {
+            if (board[row][col] == 0)
+            {
+                full = false;
+            }
+            col++;
+        }
+
+        if (full)
+        {
+            cleared++;
+            int r = row;
+            while (r > 0)
+            {
+                int c = 0;
+                while (c < 10)
+                {
+                    board[r][c] = board[r - 1][c];
+                    c++;
+                }
+                r--;
+            }
+            int k = 0;
+            while (k < 10)
+            {
+                board[0][k] = 0;
+                k++;
+            }
+        }
+        else
+        {
+            row--;
+        }
+    }
+    return cleared;
+}
 int main() {
     img.W = 300;
     img.H = 600;
@@ -127,6 +173,15 @@ int main() {
             else
             {
                 lock_piece();
+                lock_piece();
+                int lines = clear_lines();
+                if (lines > 0)
+                {
+                    score = score + lines * 100;
+                    cout << "Score: " << score << "\n";
+                }
+                piece_row = 0;
+                piece_col = 4;
                 piece_row = 0;
                 piece_col = 4;
             }
