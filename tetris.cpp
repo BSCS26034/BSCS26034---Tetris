@@ -6,6 +6,17 @@ using namespace std;
 
 Picture img; 
 int board[20][10];  
+int colors[8][3] =
+{
+    {255, 255, 255},   
+    {0, 200, 200},     
+    {240, 220, 40},    
+    {160, 60, 200},    
+    {60, 180, 60},     
+    {220, 40, 40},     
+    {40, 80, 220},     
+    {255, 140, 0}      
+};
 int score = 0;    
 int piece_row = 0;        
 int piece_col = 4;        
@@ -56,7 +67,6 @@ void draw_cell(Picture& img, int row, int col, int r, int g, int b)
         y++;
     }
 }
-
 void draw_board(Picture& img)
 {
     int row = 0;
@@ -65,14 +75,7 @@ void draw_board(Picture& img)
         int col = 0;
         while (col < 10)
         {
-            if (board[row][col] == 0)
-            {
-                draw_cell(img, row, col, 255, 255, 255);
-            }
-            else
-            {
-                draw_cell(img, row, col, 220, 40, 40);
-            }
+            draw_cell(img, row, col, colors[board[row][col]][0], colors[board[row][col]][1], colors[board[row][col]][2]);
             col++;
         }
         row++;
@@ -104,7 +107,7 @@ void draw_piece(Picture& img)
         {
             if (piece[r][c] == 1)
             {
-                draw_cell(img, piece_row + r, piece_col + c, 240, 220, 40);
+                draw_cell(img, piece_row + r, piece_col + c, colors[piece_type + 1][0], colors[piece_type + 1][1], colors[piece_type + 1][2]);
             }
             c++;
         }
@@ -127,7 +130,7 @@ bool piece_fits(int row, int col)
                 {
                     return false;
                 }
-                if (board[br][bc] == 1)
+                if (board[br][bc] != 0)
                 {
                     return false;
                 }
@@ -137,6 +140,45 @@ bool piece_fits(int row, int col)
         r++;
     }
     return true;
+}void rotate_piece()
+{
+    int old[4][4];                    
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            old[r][c] = piece[r][c];  
+            c++;
+        }
+        r++;
+    }
+    r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            piece[r][c] = old[3 - c][r];  
+            c++;
+        }
+        r++;
+    }
+    if (!piece_fits(piece_row, piece_col)) 
+    {
+        r = 0;
+        while (r < 4)
+        {
+            int c = 0;
+            while (c < 4)
+            {
+                piece[r][c] = old[r][c];
+                c++;
+            }
+            r++;
+        }
+    }
 }
 void lock_piece()
 {
@@ -148,7 +190,7 @@ void lock_piece()
         {
             if (piece[r][c] == 1)
             {
-                board[piece_row + r][piece_col + c] = 1;
+                board[piece_row + r][piece_col + c] = piece_type + 1;
             }
             c++;
         }
@@ -203,10 +245,10 @@ int clear_lines()
 int main() {
     img.W = 300;
     img.H = 600;
-
     cout << "Q: quit\n";
     board[19][0] = 1;
-    load_piece(0);
+    piece_type = rand() % 7;
+    load_piece(piece_type);
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
             close_display();   
@@ -227,10 +269,9 @@ int main() {
                 piece_col++;
             }
         }
-        if (is_key_pressed('N'))
+        if (is_key_pressed(265))
         {
-            piece_type = (piece_type + 1) % 7;
-            load_piece(piece_type);
+            rotate_piece();
         }
         double now = get_time();
         if (now - last_fall >= 0.5)
@@ -255,7 +296,6 @@ int main() {
         }
         draw_piece(img);
     }
-
     return 0;
 }
 
