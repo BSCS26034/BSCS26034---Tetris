@@ -18,6 +18,7 @@ int colors[8][3] =
     {255, 140, 0}      
 };
 int score = 0;    
+bool game_over = false;
 int piece_row = 0;        
 int piece_col = 4;        
 double last_fall = 0; 
@@ -250,51 +251,77 @@ int main() {
     piece_type = rand() % 7;
     load_piece(piece_type);
     while (display(img, 60)) {
-        if (is_key_pressed('Q')) {
-            close_display();   
+        if (is_key_pressed('Q'))
+        {
+            close_display();
+        }
+        if (!game_over)
+        {
+            if (is_key_pressed(263))
+            {
+                if (piece_fits(piece_row, piece_col - 1))
+                {
+                    piece_col--;
+                }
+            }
+            if (is_key_pressed(262))
+            {
+                if (piece_fits(piece_row, piece_col + 1))
+                {
+                    piece_col++;
+                }
+            }
+            if (is_key_pressed(265))
+            {
+                rotate_piece();
+            }
+            double now = get_time();
+            double delay = 0.5;
+            if (is_key_down(264))
+            {
+                delay = 0.05;
+            }
+            if (now - last_fall >= delay)
+            {
+                if (piece_fits(piece_row + 1, piece_col))
+                {
+                    piece_row++;
+                }
+                else
+                {
+                    lock_piece();
+                    int lines = clear_lines();
+                    if (lines > 0)
+                    {
+                        score = score + lines * 100;
+                        cout << "Score: " << score << "\n";
+                    }
+                    piece_type = (int)(get_time() * 1000) % 7;
+                    load_piece(piece_type);
+                    if (!piece_fits(piece_row, piece_col))
+                    {
+                        game_over = true;
+                        cout << "Game Over! Score: " << score << "\n";
+                    }
+                }
+                last_fall = now;
+            }
         }
         fill_background(img, 0, 0, 0);
         draw_board(img);
-        if (is_key_pressed(263))
+        if (!game_over)
         {
-            if (piece_fits(piece_row, piece_col - 1))
+            draw_piece(img);
+        }
+        else
+        {
+            int col = 0;
+            while (col < 10)
             {
-                piece_col--;
+                draw_cell(img, 9, col, 220, 40, 40);
+                col++;
             }
         }
-        if (is_key_pressed(262))
-        {
-            if (piece_fits(piece_row, piece_col + 1))
-            {
-                piece_col++;
-            }
-        }
-        if (is_key_pressed(265))
-        {
-            rotate_piece();
-        }
-        double now = get_time();
-        if (now - last_fall >= 0.5)
-        {
-            if (piece_fits(piece_row + 1, piece_col))
-            {
-                piece_row++;
-            }
-            else
-            {
-                lock_piece();
-                int lines = clear_lines();
-                if (lines > 0)
-                {
-                    score = score + lines * 100;
-                    cout << "Score: " << score << "\n";
-                }
-                piece_type = (piece_type + 1) % 7;
-                load_piece(piece_type);
-            }
-            last_fall = now;
-        }
-        draw_piece(img);
     }
     return 0;
 }
